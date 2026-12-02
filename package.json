@@ -1,0 +1,185 @@
+{
+  "name": "osint-recon",
+  "displayName": "OSINT Recon",
+  "description": "In-editor OSINT reconnaissance for pentesters and security researchers: WHOIS, DNS, subdomains, tech fingerprinting, reputation, breach & shodan lookups — aggregated into one case file, right inside VS Code.",
+  "version": "0.1.0",
+  "publisher": "osint-recon",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "keywords": ["osint", "security", "recon", "pentest", "dns", "whois", "subdomain", "threat intel"],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "icon": "media/icon.png",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "osintRecon",
+          "title": "OSINT Recon",
+          "icon": "media/activitybar.svg"
+        }
+      ]
+    },
+    "views": {
+      "osintRecon": [
+        {
+          "id": "osintRecon.caseExplorer",
+          "name": "Case File",
+          "contextualTitle": "OSINT Investigations"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "osintRecon.caseExplorer",
+        "contents": "No targets investigated yet.\n[Investigate a Target](command:osintRecon.investigateTarget)\nRight-click any domain, IP, email, or username in a file and choose **Investigate with OSINT Recon**.",
+        "when": "workspaceFolderCount == 0 || true"
+      }
+    ],
+    "commands": [
+      {
+        "command": "osintRecon.investigateTarget",
+        "title": "OSINT Recon: Investigate Target...",
+        "icon": "$(search)"
+      },
+      {
+        "command": "osintRecon.investigateSelection",
+        "title": "Investigate with OSINT Recon",
+        "icon": "$(search)"
+      },
+      {
+        "command": "osintRecon.openReport",
+        "title": "OSINT Recon: Open Report",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "osintRecon.refreshTarget",
+        "title": "Re-run Investigation",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "osintRecon.removeTarget",
+        "title": "Remove from Case File",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "osintRecon.exportCase",
+        "title": "OSINT Recon: Export Case File (Markdown/JSON)",
+        "icon": "$(export)"
+      },
+      {
+        "command": "osintRecon.setApiKeys",
+        "title": "OSINT Recon: Configure API Keys..."
+      },
+      {
+        "command": "osintRecon.newCase",
+        "title": "OSINT Recon: New Case File",
+        "icon": "$(new-file)"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "osintRecon.investigateSelection",
+          "when": "editorHasSelection",
+          "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "osintRecon.investigateTarget",
+          "when": "view == osintRecon.caseExplorer",
+          "group": "navigation@1"
+        },
+        {
+          "command": "osintRecon.newCase",
+          "when": "view == osintRecon.caseExplorer",
+          "group": "navigation@2"
+        },
+        {
+          "command": "osintRecon.exportCase",
+          "when": "view == osintRecon.caseExplorer",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "osintRecon.openReport",
+          "when": "view == osintRecon.caseExplorer && viewItem == osintTarget",
+          "group": "inline@1"
+        },
+        {
+          "command": "osintRecon.refreshTarget",
+          "when": "view == osintRecon.caseExplorer && viewItem == osintTarget",
+          "group": "inline@2"
+        },
+        {
+          "command": "osintRecon.removeTarget",
+          "when": "view == osintRecon.caseExplorer && viewItem == osintTarget",
+          "group": "inline@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "osintRecon.investigateSelection",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "OSINT Recon",
+      "properties": {
+        "osintRecon.sources.crtsh": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable certificate-transparency subdomain discovery via crt.sh (no API key required)."
+        },
+        "osintRecon.sources.shodan": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable Shodan host lookups (requires API key)."
+        },
+        "osintRecon.sources.virustotal": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable VirusTotal reputation lookups (requires API key)."
+        },
+        "osintRecon.sources.hibp": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable Have I Been Pwned breach lookups for email targets (requires API key)."
+        },
+        "osintRecon.network.timeoutMs": {
+          "type": "number",
+          "default": 10000,
+          "description": "Per-request timeout in milliseconds for all OSINT lookups."
+        },
+        "osintRecon.network.concurrency": {
+          "type": "number",
+          "default": 4,
+          "description": "Maximum number of OSINT source lookups to run in parallel per investigation."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "node esbuild.js --production",
+    "watch": "node esbuild.js --watch",
+    "package": "vsce package --no-dependencies",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "esbuild": "^0.20.0",
+    "eslint": "^8.56.0",
+    "typescript": "^5.3.3",
+    "@vscode/vsce": "^2.24.0"
+  },
+  "dependencies": {}
+}
