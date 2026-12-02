@@ -3,7 +3,12 @@
   "displayName": "OSINT Recon",
   "description": "In-editor OSINT reconnaissance for pentesters and security researchers: WHOIS, DNS, subdomains, tech fingerprinting, reputation, breach & shodan lookups — aggregated into one case file, right inside VS Code.",
   "version": "0.1.0",
-  "publisher": "osint-recon",
+  "publisher": "Am-berneal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Am-berneal/osint-recon.git"
+  },
+  "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
   },

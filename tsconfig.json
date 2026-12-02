@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "exclude": ["node_modules", ".vscode-test", "dist", "out"]
+  "exclude": ["node_modules", ".vscode-test", "dist", "out", "scripts"]
 }

@@ -8,4 +8,7 @@ tsconfig.json
 *.map
 media/icon-source.svg
 media/icon-full.png
+scripts/**
+*.zip
+*.vsix
 .eslintrc*

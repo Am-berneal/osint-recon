@@ -1,6 +1,13 @@
-# OSINT Recon — investigate without leaving your editor.
+<p align="center">
+  <img src="media/screenshots/logo-banner.png" width="96" alt="OSINT Recon logo" />
+</p>
 
-**[Quick start](#-quick-start)** · **VS Code Extension** · **TypeScript** · **Zero telemetry** · **License MIT**
+<h1 align="center">OSINT Recon</h1>
+<p align="center"><em>Investigate without leaving your editor.</em></p>
+
+<p align="center">
+<strong><a href="#-quick-start">Quick start</a></strong> · <strong>VS Code Extension</strong> · <strong>TypeScript</strong> · <strong>Zero telemetry</strong> · <strong>License MIT</strong>
+</p>
 
 Right-click a domain, IP, or email anywhere in a file. Get WHOIS, DNS, subdomains, tech fingerprint, geolocation and reputation back as one report — in the editor you're already working in.
 
@@ -9,6 +16,7 @@ Right-click a domain, IP, or email anywhere in a file. Get WHOIS, DNS, subdomain
 - [OSINT Recon in 30 seconds](#-osint-recon-in-30-seconds)
 - [The problem](#-the-problem)
 - [What it does](#-what-it-does)
+- [See it](#-see-it)
 - [How it works](#-how-it-works)
 - [Architecture](#-architecture)
 - [Inside the risk engine](#-inside-the-risk-engine)
@@ -60,6 +68,14 @@ OSINT Recon supports reconnaissance. It is not a vulnerability scanner and not a
 | 🦠 Reputation | VirusTotal (vendor detections) | Yes |
 | 📧 Breach check | Have I Been Pwned (email targets) | Yes |
 | 🚦 Risk Summary | Rule-based heuristics over all of the above | No |
+
+## ✦ See it
+
+<p align="center">
+  <img src="media/screenshots/report-panel.png" width="420" alt="OSINT Recon report panel showing WHOIS, DNS, subdomains, HTTP headers, geolocation and reputation for a sample domain" />
+</p>
+
+<p align="center"><em>The actual report panel, rendered from the exact templates in <code>src/views/reportTemplate.ts</code> against sample data — not a mockup. A click on any target in the sidebar opens this, with every section collapsible and a Risk Summary pinned at the top.</em></p>
 
 ## ✦ How it works
 
@@ -217,7 +233,8 @@ osint-recon/
 │   │   └── hibp.ts             Have I Been Pwned breach check (keyed)
 │   ├── views/
 │   │   ├── caseExplorer.ts     Sidebar TreeDataProvider
-│   │   ├── reportPanel.ts      Webview report renderer
+│   │   ├── reportTemplate.ts   Pure HTML/CSS report template — no 'vscode' import, screenshot/testable
+│   │   ├── reportPanel.ts      Webview glue: creates the panel, wires messages, calls reportTemplate
 │   │   └── icons.ts            Inline SVG icon set
 │   ├── storage/caseStore.ts    Case file persistence (globalState)
 │   ├── commands/apiKeys.ts     SecretStorage-backed key setup flow
@@ -225,7 +242,11 @@ osint-recon/
 │   └── utils/
 │       ├── target.ts           Target type sniffing (domain/ip/email/username)
 │       └── http.ts             Dependency-free HTTP(S) client with redirects/timeout
-├── media/                      Icon, activity-bar glyph
+├── scripts/
+│   └── generate-screenshot.ts  Renders reportTemplate.ts with sample data and screenshots it (used for the README image above)
+├── media/
+│   ├── icon.png, activitybar.svg
+│   └── screenshots/             README images — all generated, none hand-mocked
 ├── esbuild.js                  Bundler config
 └── package.json                Commands, menus, settings contribution points
 ```
@@ -233,8 +254,9 @@ osint-recon/
 ## ✦ Testing
 
 ```bash
-npx tsc --noEmit -p .   # strict type-check
-npm run compile          # production bundle via esbuild
+npx tsc --noEmit -p .                      # strict type-check
+npm run compile                             # production bundle via esbuild
+ts-node scripts/generate-screenshot.ts      # regenerate the README screenshot from live templates
 ```
 
 **Current state, honestly:** the extension is exercised manually via the `F5` Extension Development Host flow — select a target, confirm each source renders and fails gracefully, confirm export works. An automated test suite (unit tests for the WHOIS/DNS parsers, which are the most fragile pieces across different registries and record shapes) is on the roadmap, not yet in the repo.
@@ -261,7 +283,8 @@ npm run compile          # production bundle via esbuild
 - [ ] Short-TTL caching so re-running a target doesn't always hit crt.sh/ip-api fresh
 - [ ] Automated unit tests for the WHOIS/DNS parsers
 - [ ] Publish to the VS Code Marketplace and Open VSX
-- [ ] Screenshots / demo GIF in this README
+- [x] Screenshot in this README
+- [ ] Demo GIF of the right-click → investigate → report flow
 
 ## ✦ Brand
 
