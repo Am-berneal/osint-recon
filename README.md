@@ -28,6 +28,7 @@ Right-click a domain, IP, or email anywhere in a file. Get WHOIS, DNS, subdomain
 - [Testing](#-testing)
 - [Privacy, safety and honest limits](#-privacy-safety-and-honest-limits)
 - [Roadmap](#-roadmap)
+- [Contributing](#-contributing)
 - [Brand](#-brand)
 - [Team and license](#-team-and-license)
 
@@ -304,6 +305,17 @@ Every nontrivial build has judgment calls baked into it. Here are ours, stated p
 - [ ] Publish to the VS Code Marketplace and Open VSX
 - [x] Screenshot in this README
 - [ ] Demo GIF of the right-click → investigate → report flow
+- [ ] MCP server mode — expose saved case targets/reports so other agentic tools (Claude Code, etc.) can query an investigation from outside VS Code
+
+## ✦ Contributing
+
+The codebase is deliberately split so that adding to it stays small and contained:
+
+- **Add a new risk flag** — risk flags are pure functions in `src/services/riskSummary.ts` with the shape `(data) => RiskFlag[]`. A new heuristic (e.g. flagging an expiring TLS cert, or a newly-registered domain) is one function plus one line wiring it into `computeRiskSummary()` — no webview or rendering code to touch.
+- **Add a new intel source** — each source (`whois.ts`, `dns.ts`, `subdomains.ts`, `httpFingerprint.ts`, `geoip.ts`, `shodan.ts`, `virustotal.ts`, `hibp.ts`) is a standalone module returning a typed result; wiring a new one into the pipeline means adding its `SourceTask` in `src/services/investigator.ts` and a renderer in `src/views/reportTemplate.ts`.
+- **Change the report UI** — all rendering lives in `reportTemplate.ts`, which has no `vscode` import by design, so you can iterate on it and regenerate the README screenshot (`ts-node scripts/generate-screenshot.ts`) without launching the Extension Development Host.
+
+There's no `CONTRIBUTING.md` yet — for now, an issue or a PR against one of the files above is the way in. Keep new sources read-only and rate-limit-aware (see "Honest limits" above), since that's the trust boundary the whole extension is built around.
 
 ## ✦ Brand
 
