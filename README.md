@@ -277,6 +277,25 @@ ts-node scripts/generate-screenshot.ts      # regenerate the README screenshot f
 - The Risk Summary surfaces *signals*, not conclusions — a missing CSP header is a prompt to look closer, not proof of a vulnerability.
 - Shodan/VirusTotal/HIBP free tiers carry their own rate limits; OSINT Recon surfaces their error messages rather than retrying silently.
 
+## ✦ Decisions worth reviewing
+
+Every nontrivial build has judgment calls baked into it. Here are ours, stated plainly rather than left implicit, so a reviewer (or a future contributor) can agree or push back on the actual reasoning instead of just the code:
+
+| Decision | Why we made it this way | The trade-off we accepted |
+|---|---|---|
+| Risk Summary is rule-based heuristics, not an LLM call | A security tool that hallucinates a verdict is worse than one that states no verdict. Every flag here traces to one exact field in one exact source. | Less impressive-sounding than "AI-powered risk scoring" — and it is, on purpose. An LLM narrative layer is explicitly a future *addition*, not a replacement. |
+| No runtime npm dependencies for WHOIS/DNS/HTTP | Keeps the bundle under 40 KB and removes a whole class of supply-chain risk for a security tool. | We hand-roll a WHOIS client and regex-based field parser instead of using a maintained `whois` package — more fragile across registries, see "Honest limits" above. |
+| No caching layer in v0.1 | Simplicity: every investigation reflects live state, with no staleness bugs to reason about. | Re-running a target hits crt.sh/ip-api/Shodan fresh every time, which matters against their rate limits on repeated runs. |
+| Keyed sources (Shodan/VirusTotal/HIBP) are opt-in, not auto-detected | A security tool that silently calls out to third parties with a user's key, without an explicit per-source toggle, is a trust problem waiting to happen. | One extra settings step for users who want the deeper sources, versus "it just works" if we'd auto-enabled on key detection. |
+| Subdomain "sensitive name" flagging uses a fixed keyword list (`admin`, `dev`, `staging`, …) | Fast, free, and transparent — no training data, no false sense of precision. | Will both over-flag (e.g. `administrator-portal` meaning something benign) and under-flag naming conventions it doesn't know about. It's a prompt to look closer, not a verdict. |
+| README screenshot is generated from synthetic sample data, not a live scan | Reproducible, and doesn't require scanning a real third-party domain just to illustrate the UI. | It shows the UI faithfully (it's the real template, see `scripts/generate-screenshot.ts`) but the *findings* in it are fictional — don't read `apt.meridian-sec.io` as a real assessment. |
+
+**Not yet verified, stated outright:**
+
+- No automated test suite exists for the WHOIS/DNS parsers yet — they've been exercised manually against a handful of TLDs/registries during development, not systematically across the format variety that's actually out there.
+- The concurrency/timeout settings haven't been load-tested against a target with hundreds of subdomains — defaults are reasonable guesses, not measured optima.
+- Marketplace and Open VSX publication status: check the badges/links at the top of this README for current state — this section won't be kept in sync with that by hand.
+
 ## ✦ Roadmap
 
 - [ ] Optional AI-generated narrative summary on top of the existing heuristic flags (bring-your-own Gemini/OpenAI/Anthropic key)
